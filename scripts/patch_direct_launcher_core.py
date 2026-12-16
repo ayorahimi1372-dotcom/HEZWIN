@@ -54,7 +54,13 @@ put("app/src/main/java/space/hezwin/virtual/HezwinApp.kt", """
 package space.hezwin.virtual
 import android.app.Application
 /** Lightweight launcher; no virtualization engine or background server is started. */
-class HezwinApp : Application()
+class HezwinApp : Application() {
+    val runtime: HezwinRuntime by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { HezwinRuntime(this) }
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        runtime.onTrim(level)
+    }
+}
 """)
 
 put("app/src/main/java/space/hezwin/virtual/platform/AndroidHost.kt", """
@@ -90,7 +96,7 @@ class DirectAppLauncher(context: Context) : GameLauncher {
     private val app = context.applicationContext
     override fun launch(pkg: String): HzResult<Unit> = try {
         val intent: Intent = app.packageManager.getLaunchIntentForPackage(pkg)
-            ?: return err(ErrorCode.LAUNCH_FAILED, "No launch activity found for " + pkg)
+            ?: throw IllegalStateException("No launch activity found for " + pkg)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         app.startActivity(intent)
         Log.i("HEZWIN_LAUNCH", "Started installed app: " + pkg)
