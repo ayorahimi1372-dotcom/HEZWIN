@@ -179,3 +179,12 @@ for rel in ["third_party/VirtualApp-source", "third_party/VirtualApp", "app/src/
     if p.exists(): shutil.rmtree(p)
 
 print("Core converted to direct installed-app discovery and launch.")
+
+lib = root / "app/src/main/java/space/hezwin/virtual/core/GameLibrary.kt"
+if lib.exists():
+    source = lib.read_text(encoding="utf-8")
+    source = source.replace("inside VirtualApp", "on this phone")
+    source = source.replace("installed in VirtualApp", "installed on this phone")
+    source = source.replace("Not installed in VirtualApp", "Not installed on this phone")
+    source = source.replace("guest installation state", "installed-app state")
+    lib.write_text(source, encoding="utf-8")
