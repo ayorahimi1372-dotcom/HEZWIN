@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release/0.4.0
+      - fix/deadobject-rebind-0.4.0
   workflow_dispatch:
 
 permissions:
@@ -38,6 +39,10 @@ jobs:
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Project root: $PROJECT_DIR"
+
+      - name: Apply VirtualApp DeadObject recovery patch
+        run: |
+          python3 scripts/patch_virtualapp_deadobject.py "$PROJECT_DIR"
 
       - name: Use Android 36 build tools for legacy AIDL module
         run: |
