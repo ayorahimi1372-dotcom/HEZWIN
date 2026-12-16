@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - release/0.4.0
+      - fix/virtualapp-build-poc
   workflow_dispatch:
 
 permissions:
@@ -37,21 +38,6 @@ jobs:
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Project root: $PROJECT_DIR"
-
-      - name: Remove VirtualApp and install direct-launch architecture
-        run: |
-          python3 scripts/patch_direct_launcher_core.py "$PROJECT_DIR"
-          python3 scripts/patch_direct_launcher_ui.py "$PROJECT_DIR"
-
-      - name: Verify the old virtualization engine is gone
-        run: |
-          if grep -RniE 'com\.lody\.virtual|virtualapp-engine|GuestPackageInstaller|GuestStorage' "$PROJECT_DIR/app/src/main" "$PROJECT_DIR/app/build.gradle.kts" "$PROJECT_DIR/settings.gradle.kts"; then
-            echo "Old VirtualApp references remain."
-            exit 1
-          fi
-          grep -q 'getLaunchIntentForPackage' "$PROJECT_DIR/app/src/main/java/space/hezwin/virtual/platform/AndroidHost.kt"
-          grep -q 'Text("Start")' "$PROJECT_DIR/app/src/main/java/space/hezwin/virtual/ui/HomeScreen.kt"
-          echo "Direct app discovery and Start action verified."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
