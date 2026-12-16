@@ -41,12 +41,18 @@ jobs:
 
       - name: Use Android 36 build tools for legacy AIDL module
         run: |
-          LIB_GRADLE="$PROJECT_DIR/lib/build.gradle"
-          if [ ! -f "$LIB_GRADLE" ]; then
-            echo "Legacy VirtualApp lib/build.gradle not found: $LIB_GRADLE"
+          LIB_GRADLE="$(find "$PROJECT_DIR" -type f -path '*/lib/build.gradle' -print -quit)"
+          if [ -z "$LIB_GRADLE" ]; then
+            echo "Could not locate legacy VirtualApp lib/build.gradle under: $PROJECT_DIR"
+            find "$PROJECT_DIR" -maxdepth 6 -type f -name build.gradle -print
             exit 1
           fi
+          echo "Using legacy module file: $LIB_GRADLE"
           if ! grep -q 'buildToolsVersion' "$LIB_GRADLE"; then
+            if ! grep -q 'compileSdkVersion 36' "$LIB_GRADLE"; then
+              echo "compileSdkVersion 36 not found in $LIB_GRADLE"
+              exit 1
+            fi
             sed -i '/compileSdkVersion 36/a\    buildToolsVersion "36.0.0"' "$LIB_GRADLE"
           fi
           grep -nE 'compileSdkVersion|buildToolsVersion' "$LIB_GRADLE"
