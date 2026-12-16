@@ -2,8 +2,9 @@
 """Apply a guarded one-retry recovery for a dead VirtualApp Binder service."""
 from pathlib import Path
 import re
+import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
 VC = ROOT / "third_party/VirtualApp-source/lib/src/main/java/com/lody/virtual/client/core/VirtualCore.java"
 SM = ROOT / "third_party/VirtualApp-source/lib/src/main/java/com/lody/virtual/client/ipc/ServiceManagerNative.java"
 
