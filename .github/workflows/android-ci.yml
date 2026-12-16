@@ -39,6 +39,18 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Project root: $PROJECT_DIR"
 
+      - name: Use Android 36 build tools for legacy AIDL module
+        run: |
+          LIB_GRADLE="$PROJECT_DIR/lib/build.gradle"
+          if [ ! -f "$LIB_GRADLE" ]; then
+            echo "Legacy VirtualApp lib/build.gradle not found: $LIB_GRADLE"
+            exit 1
+          fi
+          if ! grep -q 'buildToolsVersion' "$LIB_GRADLE"; then
+            sed -i '/compileSdkVersion 36/a\    buildToolsVersion "36.0.0"' "$LIB_GRADLE"
+          fi
+          grep -nE 'compileSdkVersion|buildToolsVersion' "$LIB_GRADLE"
+
       - name: Check Start Game implementation
         run: |
           REPORT="$RUNNER_TEMP/start-game-check.txt"
